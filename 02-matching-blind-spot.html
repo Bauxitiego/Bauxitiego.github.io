@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Why the standard quantum decoder has a blind spot</title>
-<meta name="description" content="How minimum-weight perfect matching works, the two assumptions it rests on, and the one design decision that makes the experiment mean anything.">
-<meta property="og:title" content="Why the standard quantum decoder has a blind spot">
-<meta property="og:description" content="How minimum-weight perfect matching works, the two assumptions it rests on, and the one design decision that makes the experiment mean anything.">
+<title>Matching decoders and incorrect noise models | Diego F. Martínez-Valencia</title>
+<meta name="description" content="How minimum-weight perfect matching depends on its noise model, and an experiment to measure it.">
+<meta property="og:title" content="Matching decoders and incorrect noise models">
+<meta property="og:description" content="How minimum-weight perfect matching depends on its noise model, and an experiment to measure it.">
 <meta property="og:type" content="article">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css?v=e1a4f92">
@@ -17,123 +17,37 @@
   <p>Machine learning applied to quantum computing.</p>
   <nav><a href="/">Writing</a><a href="about.html">About</a><a href="cv.html">CV</a></nav>
 </header>
-<h1>Why the standard quantum decoder has a blind spot</h1>
-<p><em>Post 2 of 3 on neural decoders for the surface code. No results in this one either. This is
-the mechanism the experiment tests, and the one design decision that makes the test mean
-anything.</em></p>
-<p><a href="01-what-a-decoder-does.html">Post 1</a> ended on a claim I did not defend: that minimum-weight
-perfect matching is near-optimal, and that its strength and its weakness are the same
-property. This post defends it.</p>
-<h2>How matching actually decodes</h2>
-<p>The syndrome tells you which parity checks fired. Matching turns that into a graph problem.</p>
-<p>Every error mechanism that could occur (a qubit flipping, a measurement misreporting, a gate
-misfiring) flips some specific set of parity checks. For most mechanisms in the surface code
-that set has exactly two elements. So you can draw a graph where the nodes are parity checks
-and each edge is an error mechanism connecting the two checks it would flip.</p>
-<p>Now the decoding problem has a clean shape. You observed some set of checks firing. Find the
-cheapest set of edges whose endpoints are exactly those checks. Each edge gets a weight from
-how likely that error is, roughly the negative log of its probability, so "cheapest" means
-"most likely explanation".</p>
-<p>That is minimum-weight perfect matching, a classical combinatorial problem with exact
-polynomial-time algorithms going back to Edmonds in 1965. <code>pymatching</code> solves it fast enough
-to run in real time.</p>
-<p><img alt="The decoding graph for a distance-3 code" src="figures/matching_graph.png" /></p><p class="figcap">The real graph for a distance-3 code, drawn from the actual detector error model. Horizontal
-is space, vertical is time. Twenty-four detectors, fifty-four error mechanisms joining them.
-Three fired in this shot, and matching's job is to find the cheapest set of edges pairing
-exactly those three up with the boundary.</p>
-<p>It is a genuinely elegant reduction, and it explains the numbers from post 1. At distance 5
-and a physical error rate of 0.3 percent, matching takes the logical error rate from 15.4
-percent down to 0.34 percent, a factor of 45.</p>
-<p>I picked that configuration rather than the most flattering one on purpose. At a physical
-error rate of 0.1 percent the same comparison gives somewhere between 350x and 610x depending
-on the run, because matching makes only about twenty mistakes in two hundred thousand shots
-and the ratio swings on counting noise. A number that moves that much between runs is not a
-number to build an argument on.</p>
-<h2>The two assumptions</h2>
-<p>The reduction is exact only if two things hold, and both are about the graph being a faithful
-picture of the physics.</p>
-<p>The first is that every error flips exactly two checks. Errors that flip four have no single
-edge to represent them. In practice <code>stim</code> decomposes such mechanisms into pairs of edges,
-which is a good approximation when they are rare and a worse one when they are not.</p>
-<p>The second is that you know the edge weights. The graph is built from a detector error model,
-which is a list of every error mechanism with its probability. Get those probabilities wrong
-and you are still solving a matching problem, just not the one in front of you.</p>
-<p>Both assumptions hold comfortably in simulation, for the circular reason that in simulation
-you wrote the noise model yourself. Neither survives contact with hardware.</p>
-<p><img alt="What matching is told versus what generated the data" src="figures/model_mismatch.png" /></p><p class="figcap">Left: how many detectors each error mechanism flips. Matching's graph holds the twos. Both
-regimes have mechanisms above two, which is worth saying plainly rather than implying this is
-unique to correlated noise: uniform has 113, correlated has 143.</p>
-<p><em>Right: where the mismatch actually bites. The uniform model matching is handed assigns a
-handful of discrete probabilities, the tall green spikes. The correlated device spreads its
-mechanisms across orders of magnitude. Matching is solving the right combinatorial problem
-with the wrong weights, and the total amount of noise is identical between the two.</em></p>
-<h2>What real devices actually do</h2>
-<p>Three things break it.</p>
-<p>Qubits are not identical. Error rates vary across a chip by an order of magnitude, driven by
-fabrication variation and by two-level-system defects that come and go. The "uniform physical
-error rate p" in every simulation paper is an average over a distribution.</p>
-<p>Errors are not independent. Driving one qubit leaks microwave energy into its neighbours.
-That crosstalk produces genuinely correlated errors: two adjacent qubits flipping together,
-more often than chance. A correlated two-qubit error flips up to four checks at once, which
-is exactly the case the graph struggles to express.</p>
-<p>And the device drifts. Calibration you performed this morning is stale by evening. Whatever
-detector error model you handed the decoder is a description of a machine that no longer
-quite exists.</p>
-<p>So matching's optimality is conditional on a model, and on hardware the model is always
-somewhat wrong. A learned decoder is never given a model at all. It sees syndromes and
-outcomes, and picks up whatever structure the data actually contains, including correlations
-that have no edge to live on.</p>
-<p>That is the bet. Now, how do you test it without fooling yourself?</p>
-<h2>The trap, and the design decision that avoids it</h2>
-<p>Here is the obvious experiment, and it is wrong: simulate uniform noise, measure both
-decoders, then add crosstalk, measure again, and show the gap widened.</p>
-<p>The problem is that adding crosstalk adds noise. The second experiment is harder than the
-first for every decoder, so of course the numbers move. You would have measured "more noise
-hurts", which nobody needed an experiment to learn, and dressed it up as "correlated noise
-favours learned decoders".</p>
-<p>The fix is to hold the total amount of noise fixed and change only its shape.</p>
-<p>Concretely: build the correlated circuit, then scale the base error rate down by bisection
-until the mean detection-event density matches the uniform circuit to within about two
-percent. The devices now fire their parity checks at the same rate. One of them just does it
-in a correlated pattern rather than an independent one.</p>
-<p>The scale factors this produces are large, which tells you how much the naive version would
-have distorted things. At the strongest correlated setting the base rate has to drop to about
-35 percent of its uniform value to keep total noise constant. Without that correction the
-"correlated" arm would have carried roughly three times the noise of the control.</p>
-<p>Any movement in the results is now attributable to structure, because amount is pinned.</p>
-<h2>Three decoders, and why the third one is the honest baseline</h2>
-<p>The comparison runs three ways on identical shots.</p>
-<p>First, matching handed the true model: the detector error model of the circuit that actually
-generated the data, correlations and per-qubit rates included. This is the generous version
-and an upper bound on what matching can do. It is also unavailable on real hardware, since it
-presumes you characterised your noise perfectly.</p>
-<p>Second, matching handed a mis-specified model. It gets the uniform model while the data comes
-from the correlated circuit. You calibrated, your calibration was wrong in the ordinary ways,
-and you decoded anyway. This is the realistic baseline and the one that matters if you intend
-to deploy anything.</p>
-<p>Third, the neural decoder, given no model whatsoever. Only syndromes and labels.</p>
-<p>Reporting only against the mis-specified version would be stacking the deck. Reporting only
-against the true-model version would be answering a question nobody faces. Both belong in the
-table, and the distance between them is itself a measurement: it is the cost of not knowing
-your own device.</p>
-<h2>What would falsify this</h2>
-<p>Worth stating before seeing results, because a hypothesis you cannot lose is not a hypothesis.</p>
-<p>If the mechanism is real, the gap between mis-specified matching and true-model matching
-should widen as correlation increases, and the learned decoder should track the true-model
-line rather than the mis-specified one.</p>
-<p>If instead the two matching variants stay close together under correlated noise, then
-matching holds up under model error better than I claimed, and the argument for learned
-decoders loses most of its force. That is a real possibility and it would be the more
-interesting outcome to report.</p>
-<p>If the learned decoder loses to both under every condition, then the training budget is
-inadequate or the architectures are wrong, and the experiment has not tested the hypothesis
-at all. Distinguishing that case from a genuine negative is why there is a separate
-budget-scaling measurement, which turns out to matter more than I expected.</p>
-<p>Results in post 3.</p>
-<hr />
-<p><em>Code and the full experimental setup:
-<a href="https://github.com/Bauxitiego/qec-neural-decoder">github.com/Bauxitiego/qec-neural-decoder</a>.
-The noise calibration is in <code>src/noise.py</code>, the three-way comparison in <code>src/regime_b.py</code>.</em></p><div class="links"><a href="01-what-a-decoder-does.html">Previous post</a><a href="03-results.html">Next post</a><a href="qec-decoder.html">All posts</a></div>
+<h1 class="title">Matching decoders and incorrect noise models</h1>
+<p class="meta">Second of three posts on neural decoders for the surface code.</p>
+<p>Minimum-weight perfect matching (MWPM) is close to optimal when it has a correct model of the noise. This condition is fulfilled in a simulation, but not in a real device. In order to measure the effect of an incorrect model, an experiment was designed where the structure of the noise changes and its total amount is constant.</p>
+<h2>The decoding graph</h2>
+<p>Each possible error, for example a flipped qubit or an incorrect measurement, changes a specific set of parity checks. In the surface code most of the errors change two checks. The problem can then be represented as a graph where the nodes are the checks and each edge is an error. The weight of an edge is approximately the negative logarithm of the probability of that error.</p>
+<p>Given the checks that changed in a shot, the decoder searches for the set of edges with the lowest total weight that connects them in pairs or with the boundary of the code. This is a known combinatorial problem. An exact algorithm with polynomial time was proposed by Edmonds in 1965, and the <code>pymatching</code> library provides a fast implementation.</p>
+<p><img alt="The decoding graph for a distance-3 code" src="figures/matching_graph.png" /></p>
+<p class="figcap">Decoding graph for a distance 3 code. The horizontal axis is space and the vertical axis is time. The graph has 24 detectors and 54 possible errors. Three detectors changed in this shot.</p>
+<p>At distance 5 and with a physical error rate of 0.3%, MWPM reduces the logical error rate from 15.4% to 0.34%. The reduction is larger at 0.1%. However, in that case the decoder only fails about twenty times in 200,000 shots, and the ratio changes from 350 to 610 between runs. For this reason the value at 0.3% is used here.</p>
+<h2>Assumptions</h2>
+<p>The method depends on two assumptions. The first one is that each error changes at most two checks. When an error changes four, <code>stim</code> divides it into pairs of edges. This is an approximation, and its quality decreases when these errors are frequent.</p>
+<p>The second assumption is that the probabilities are known. If the weights are incorrect, the algorithm finds the best solution for a different problem.</p>
+<p><img alt="What matching is told versus what generated the data" src="figures/model_mismatch.png" /></p>
+<p class="figcap">Left: number of detectors changed by each error. Errors that change more than two detectors are present in both types of noise, 113 in the uniform case and 143 in the correlated one. Right: probabilities of the errors. The uniform model has a small number of different values, whereas in the correlated case they cover several orders of magnitude. The total noise is the same in both cases.</p>
+<p>In a real device the error rate changes from one qubit to another because of the fabrication process and of defects in the material. Also, operating one qubit can affect its neighbours and produce errors in two of them at the same time. These correlated errors can change up to four checks. Finally, the properties of the device change with time and a calibration is only valid for a limited period.</p>
+<h2>Keeping the total noise constant</h2>
+<p>A simple experiment would add crosstalk to the uniform noise and compare the decoders again. In that case, the total noise would also increase, and it would not be possible to know which of the two changes caused the difference.</p>
+<p>In order to avoid this, the base error rate was reduced by bisection after adding the correlated errors. The process stops when the mean number of detection events is within about 2% of the uniform circuit. With the strongest correlation, the base rate had to be reduced to about 35% of its original value. Without this correction, the correlated circuit would have had close to three times the noise of the uniform one.</p>
+<h2>Decoders compared</h2>
+<p>Three types of decoder were evaluated with the same shots:</p>
+<ol>
+<li>MWPM with the correct model, which includes the correlations and the error rate of each qubit. This model is not available for a real device.</li>
+<li>MWPM with the uniform model, while the data comes from the correlated circuit. It represents a device with an incorrect calibration.</li>
+<li>Neural networks trained with syndromes and labels, without a noise model.</li>
+</ol>
+<p>The difference between the first two gives the cost of using an incorrect model.</p>
+<h2>Expected results</h2>
+<p>If the correlations are the cause of the problem, the error rate of MWPM with the uniform model should increase with them. The networks should stay close to MWPM with the correct model.</p>
+<p>If the two versions of MWPM have similar results, the method tolerates an incorrect model and the networks have no advantage. A third possibility is that the networks are worse than both versions in all the cases. That result would not be conclusive, because it could also be caused by insufficient training data. The amount of data was therefore studied in a separate experiment.</p>
+<p>The results are in the <a href="03-results.html">next post</a>. The noise calibration is implemented in <code>src/noise.py</code> and the comparison in <code>src/regime_b.py</code>, both in the <a href="https://github.com/Bauxitiego/qec-neural-decoder">GitHub repository</a>.</p>
+<div class="links"><a href="01-what-a-decoder-does.html">Previous post</a><a href="03-results.html">Next post</a><a href="qec-decoder.html">All posts</a></div>
 <footer>Written by Diego F. Martínez-Valencia. Code on <a href="https://github.com/Bauxitiego">GitHub</a>, artifacts on <a href="https://huggingface.co/Bauxitiego">Hugging Face</a>.</footer>
 </div></body>
 </html>

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>When a learned decoder beats matching, and when it doesn't</title>
-<meta name="description" content="The numbers. A learned decoder matches MWPM given a correct noise model and beats a realistic wrong one by 2x, and the failures are as informative as the wins.">
-<meta property="og:title" content="When a learned decoder beats matching, and when it doesn't">
-<meta property="og:description" content="The numbers. A learned decoder matches MWPM given a correct noise model and beats a realistic wrong one by 2x, and the failures are as informative as the wins.">
+<title>Neural decoders and matching with an incorrect noise model | Diego F. Martínez-Valencia</title>
+<meta name="description" content="Comparison of four neural decoders and matching on simulated noise and on Google Sycamore data.">
+<meta property="og:title" content="Neural decoders and matching with an incorrect noise model">
+<meta property="og:description" content="Comparison of four neural decoders and matching on simulated noise and on Google Sycamore data.">
 <meta property="og:type" content="article">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css?v=e1a4f92">
@@ -17,29 +17,21 @@
   <p>Machine learning applied to quantum computing.</p>
   <nav><a href="/">Writing</a><a href="about.html">About</a><a href="cv.html">CV</a></nav>
 </header>
-<h1>When a learned decoder beats matching, and when it doesn't</h1>
-<p><em>Post 3 of 3. <a href="01-what-a-decoder-does.html">Post 1</a> covered what a decoder does.
-<a href="02-matching-blind-spot.html">Post 2</a> covered the mechanism and what would falsify it. This one
-has the numbers.</em></p>
-<p>Short version: at distance 3 the learned decoder matches minimum-weight perfect matching when
-matching is given the true noise model, and beats it by up to a factor of two when matching
-is given a realistic wrong one. At distance 5 it loses every row, and the reason turns out to
-be how long I trained rather than anything about the architectures.</p>
-<p>Both halves of that are worth reading, and the second half took more work to establish than
-the first.</p>
-<h2>The result</h2>
-<p><img alt="Regime B crossover and the training budget curve" src="figures/results.png" /></p>
-<p>The left panel is the experiment. Every point carries the same total noise, calibrated by
-scaling the base error rate until detection-event density matches. Only the structure of the
-noise changes as you move right.</p>
+<h1 class="title">Neural decoders and matching with an incorrect noise model</h1>
+<p class="meta">Last of three posts on neural decoders for the surface code.</p>
+<p>The <a href="02-matching-blind-spot.html">previous post</a> described an experiment to compare neural decoders with minimum-weight perfect matching (MWPM) when the noise model is incorrect. At distance 3, the best network has an error rate similar to MWPM with the correct model. When MWPM uses the uniform model and the noise has crosstalk, its error rate is up to twice the one of the network. At distance 5, MWPM is better in all the cases.</p>
+<p>Two decoders are considered different only when their 95% confidence intervals do not overlap.</p>
+<h2>Distance 3</h2>
+<p><img alt="Logical error rate at distance 3 for each type of noise, and error rate against the amount of training data" src="figures/results.png" /></p>
+<p class="figcap">Left: logical error rate at distance 3 for different noise structures with the same total noise. Right: effect of the amount of training data.</p>
 <table>
 <thead>
 <tr>
 <th>noise</th>
-<th>matching, true model</th>
-<th>matching, wrong model</th>
-<th>neural</th>
-<th>penalty</th>
+<th>MWPM, correct model</th>
+<th>MWPM, uniform model</th>
+<th>best network</th>
+<th>ratio</th>
 </tr>
 </thead>
 <tbody>
@@ -51,14 +43,14 @@ noise changes as you move right.</p>
 <td>1.00x</td>
 </tr>
 <tr>
-<td>spread 1.0</td>
+<td>different rates, 1.0</td>
 <td>0.00695</td>
 <td>0.00702</td>
 <td>0.00646</td>
 <td>1.01x</td>
 </tr>
 <tr>
-<td>spread 1.75</td>
+<td>different rates, 1.75</td>
 <td>0.00639</td>
 <td>0.00656</td>
 <td>0.00591</td>
@@ -72,14 +64,14 @@ noise changes as you move right.</p>
 <td>1.85x</td>
 </tr>
 <tr>
-<td>spread + crosstalk</td>
+<td>different rates and crosstalk</td>
 <td>0.01229</td>
 <td>0.02002</td>
 <td>0.01195</td>
 <td>1.63x</td>
 </tr>
 <tr>
-<td>strong both</td>
+<td>both, strongest</td>
 <td>0.01974</td>
 <td>0.03949</td>
 <td>0.02006</td>
@@ -87,24 +79,11 @@ noise changes as you move right.</p>
 </tr>
 </tbody>
 </table>
-<p>The green and purple lines sit on top of each other across the whole sweep. The learned
-decoder, given no noise model at all, does about as well as matching handed the exact model
-that generated the data. Meanwhile the orange line pulls away.</p>
-<h2>The part I did not expect</h2>
-<p>Look at rows two and three. Per-qubit error rate spread, even at a factor of 1.75, costs
-matching almost nothing: penalties of 1.01x and 1.03x. Crosstalk at row four costs it 1.85x.</p>
-<p>I had assumed both forms of mis-specification would hurt, and they do not. A graph with
-slightly wrong edge weights is still the right graph, and matching shrugs that off. A graph
-that has no edge for the error that actually occurred is a different situation.</p>
-<p>That distinction is the whole finding, more precisely stated than I could have put it before
-running this. Calibration drift in your error rates is survivable. Correlated errors are not,
-because they are not representable, and no amount of recalibration fixes something your model
-cannot express.</p>
-<h2>Where it loses</h2>
-<p>At distance 5 matching wins every row of regime B, by margins between 3x and 10x. Taken at
-face value that says the approach fails as codes grow, which would be the more important
-result and would undercut everything above.</p>
-<p>It is not what happened. The right panel is a budget sweep on a fixed configuration:</p>
+<p>The last column is the error rate of MWPM with the uniform model divided by the one with the correct model. A different error rate for each qubit has a small effect, with an increase of up to 3%. With crosstalk the increase is between 63% and 100%.</p>
+<p>A possible explanation is that a graph with small errors in the weights still contains the correct edges. The crosstalk produces errors that have no edge of their own in the uniform model, and changing the weights cannot represent them.</p>
+<p>In the uniform case with a physical error rate of 0.01, the MLP was better than MWPM, with 0.05562 and 0.06056. This was not expected, since MWPM has the correct model in that experiment. More error rates have to be tested in order to explain it.</p>
+<h2>Distance 5</h2>
+<p>At distance 5, the error rate of the best network was between 1.7 and 4.8 times the one of MWPM with the correct model. It was also higher than the one of MWPM with the uniform model. In order to know if this is caused by the training data, one configuration was trained with different amounts. The table shows the error rate of the MLP divided by the one of MWPM.</p>
 <table>
 <thead>
 <tr>
@@ -116,7 +95,7 @@ result and would undercut everything above.</p>
 <tbody>
 <tr>
 <td>120,000</td>
-<td>1.3x matching</td>
+<td>1.3x</td>
 <td>12.1x</td>
 </tr>
 <tr>
@@ -131,108 +110,23 @@ result and would undercut everything above.</p>
 </tr>
 </tbody>
 </table>
-<p>At distance 3 the networks reach parity by 400,000 shots and stop improving. At distance 5
-they are still improving at 800,000 with no sign of flattening. The main sweep ran at 400,000
-shots, so every distance-5 number in this post is from a model that had not finished learning.</p>
-<p>I could have left the distance-5 rows in a table and let readers assume they meant something
-about graph networks versus convolutions. Measuring the budget curve costs one extra
-experiment and converts a false conclusion into a known limitation.</p>
-<h2>Two smaller things worth reporting</h2>
-<p>At distance 3 with a physical error rate of 0.01, the MLP beats matching outright: 0.05562
-against 0.06056, intervals not overlapping. That is in regime A, the control, where matching
-has the correct noise model and is supposed to be near-optimal. I do not have a clean
-explanation for it, and I would want more error rates around that point before making
-anything of it.</p>
-<p>The architecture ordering also flips with code size. The plain MLP is best at distance 3, the
-graph network at distance 5, consistently across noise settings. The graph prior seems to
-cost more than it returns until there is enough structure to justify it. At distance 3 the
-whole syndrome is 32 values, and a fully connected layer can just look at all of them.</p>
-<h2>Real hardware, where it goes badly</h2>
-<p>Everything above is simulated. Google published syndrome measurements from their 2023
-Sycamore experiment along with their own decoders' predictions, so the same models can be
-tested against a real device with published baselines and no reimplementation in between.</p>
+<p>At distance 3 the result does not improve after 400,000 shots. At distance 5 it was still improving with 800,000, the largest amount tested. The main experiments used 400,000 shots, and the networks had not reached their best result at this distance. It is not possible to conclude from this data whether they would reach MWPM with more training.</p>
+<p>The best architecture also depends on the distance. The MLP had the lowest error rate of the networks at distance 3. At distance 5 there is not a single best network: the GNN is better without crosstalk in most cases, and the ConvGRU or the MLP with it.</p>
+<h2>A transformer decoder</h2>
+<p>AlphaQubit is a recurrent decoder based on transformers that was published by Google DeepMind in 2024. It obtained better results than matching on Sycamore data. A small version of this idea was added to the comparison, with a similar number of parameters to the other networks.</p>
+<p>In the ConvGRU and the GNN, the information moves between neighbouring detectors. With attention, each detector can use the information of all the others in the same round. The state of each parity check is then transferred to the next round.</p>
+<p>The position of a check in the input is different in the first and last rounds, because they have fewer checks. If the state is transferred using this position, the information of two different checks is mixed. The coordinates of each check are used instead, and a test was added for this case.</p>
+<p>With simulated noise, the transformer had the highest error rate of the four networks in all the settings.</p>
+<h2>Sycamore data</h2>
+<p>The four networks were also trained and tested with the data published by Google. The next table includes the best network of each experiment.</p>
 <table>
 <thead>
 <tr>
 <th>experiment</th>
-<th>trivial</th>
-<th>pymatching</th>
+<th>without correction</th>
+<th>MWPM</th>
 <th>correlated matching</th>
-<th>best neural</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>d=3, 5 rounds</td>
-<td>0.29340</td>
-<td>0.14790</td>
-<td>0.13760</td>
-<td>0.15720</td>
-</tr>
-<tr>
-<td>d=3, 25 rounds</td>
-<td>0.49010</td>
-<td>0.43020</td>
-<td>0.42410</td>
-<td>0.48920</td>
-</tr>
-<tr>
-<td>d=5, 5 rounds</td>
-<td>0.38690</td>
-<td>0.14730</td>
-<td>0.12750</td>
-<td>0.26430</td>
-</tr>
-</tbody>
-</table>
-<p>The five-round result is respectable. The 25-round result is not: 0.48920 against a trivial
-floor of 0.49010 means the model learned essentially nothing.</p>
-<p>Each experiment has 50,000 shots. Seventy percent of that is 35,000 training examples, for an
-input of 200 detectors with a base flip rate near half. That is not enough supervision, and
-the budget curve above says exactly how far off it is.</p>
-<p>This is the most practically useful thing here. In simulation, training data is free and the
-constraint is patience. On hardware, every shot costs device time, and the shot budget is what
-actually limits learned decoders. The 2023 release is a generous dataset by the standards of
-published QEC experiments and it is still one to two orders of magnitude short of what these
-models want.</p>
-<h2>A fourth decoder: what AlphaQubit's architecture actually adds</h2>
-<p>Everything above predates a later addition to this repo. Google DeepMind's AlphaQubit
-(Bausch et al., <em>Nature</em>, Nov 2024) is a recurrent, transformer-based decoder that beat
-prior state of the art specifically on real Sycamore data at distance 3 and 5, the exact
-regime where every model on this page loses to matching. That's a direct target, not a
-passing resemblance, so I built a smaller-scale version of the same idea and ran it through
-the same evaluation as the other three: identical regimes, identical held-out shots, no
-separate treatment.</p>
-<p>ConvGRU already has local structure (convolution) and temporal recurrence (a GRU). The GNN
-already has structured message-passing, on the same detector graph matching uses. Neither
-lets a detector attend to every other detector in its own round directly, only to nearby or
-graph-adjacent ones, so a correlation spanning the lattice has to relay across several hops
-or several rounds. Self-attention reaches all of them in one step. That's the specific piece
-AlphaQubit adds on top of what was already here, and the piece this decoder tests.</p>
-<p>One real bug, caught before it shipped: the surface code's first and last rounds carry
-fewer detectors than the middle ones (Z-stabilisers only, then data-qubit measurements), so
-padded array index does not track the same physical stabiliser across a round where the width
-changes. A recurrent state carried by array position instead of by the stabiliser's actual
-(x, y) coordinate would silently merge two unrelated stabilisers' histories exactly at that
-boundary. Checked directly against stim's own detector coordinates before trusting it, not
-assumed: index 0 in round 0 and index 0 in round 1 land on different physical locations.
-Fixed by indexing the recurrent state by coordinate, with a dedicated test proving the
-disagreement is real, not by array position.</p>
-<h3>In simulation, it never wins</h3>
-<p>In the control regime and the correlated-noise regime, the transformer never wins. Every
-row, both distances, all three of the earlier models beat it. Parameter count isn't the
-excuse: it's held within 1.17x of the other three, the same discipline the whole comparison
-already runs on.</p>
-<h3>On real hardware, the actual target, it's genuinely mixed</h3>
-<p>Real Sycamore hardware, the actual regime this addition was built for:</p>
-<table>
-<thead>
-<tr>
-<th>experiment</th>
-<th>trivial</th>
-<th>pymatching</th>
-<th>correlated</th>
-<th>best neural</th>
+<th>best network</th>
 </tr>
 </thead>
 <tbody>
@@ -255,7 +149,7 @@ already runs on.</p>
 <td>0.38690</td>
 <td>0.14730</td>
 <td>0.12750</td>
-<td>0.26430 (gnn)</td>
+<td>0.26430 (GNN)</td>
 </tr>
 <tr>
 <td>d=5, 25 rounds</td>
@@ -266,41 +160,15 @@ already runs on.</p>
 </tr>
 </tbody>
 </table>
-<img alt="Bar chart of logical error rate across four real Sycamore hardware experiments, showing the transformer beating pymatching only at d=3 5 rounds and matching the trivial floor elsewhere" src="figures/qec-transformer-device.png" />
-<p class="figcap">One real win (d=3, 5 rounds, left group). Two configurations where it
-lands on the trivial floor - it learned nothing. One clear loss (d=5, 5 rounds) where the
-GNN still beats it.</p>
-<p>At d=3, 5 rounds it wins outright: 0.1409 against pymatching's 0.1479, and against the
-previous best neural result there, ConvGRU at 0.1572. First time any decoder here beats a
-classical baseline on real hardware. At d=3, 25 rounds it's unchanged from before, still
-pinned near the trivial floor for the same reason already established: 35,000 training shots
-isn't enough supervision at that shot count, and no architecture fixes a training-data
-shortage. At d=5, 5 rounds it loses outright, worse than the GNN's earlier 0.2643. And d=5,
-25 rounds, a configuration never evaluated with the earlier three architectures at all,
-comes back at exactly 0.5052, identical to the trivial floor to five decimal places. It
-learned nothing.</p>
-<p>So: one real win, at the smallest, most favourable configuration on real hardware, and
-losses everywhere else, including one total failure. Not the clean "AlphaQubit's ideas fix
-the gap" result, and not nothing either. The honest read is narrower than either: the
-specific mechanism AlphaQubit adds helps exactly where the code is small enough and the round
-count short enough for attention's extra reach to matter before the training-shot shortage
-dominates everything else. That's a real, specific finding, not a hedge.</p>
-<h2>What this is and isn't</h2>
-<p>The architectures are standard. Neural decoding of surface codes goes back to Torlai and
-Melko in 2017, and the state of the art is AlphaQubit from Google DeepMind, trained with far
-more compute on real device data. Nothing here competes with that.</p>
-<p>What is mine is the measurement: holding total noise fixed while varying its structure, so
-the comparison isolates model mismatch rather than difficulty, and separating architecture
-effects from training budget instead of leaving them confounded.</p>
-<p>Matching's dominance is conditional on knowing your device, and that condition fails in
-exactly the way learned decoders are positioned to exploit. On real hardware today the
-binding constraint is not the decoder at all. It is how many shots you can afford.</p>
-<hr />
-<p><em>Code, weights and every number above:
-<a href="https://github.com/Bauxitiego/qec-neural-decoder">github.com/Bauxitiego/qec-neural-decoder</a>,
-<a href="https://huggingface.co/Bauxitiego/surface-code-neural-decoder">the models</a>,
-<a href="https://huggingface.co/datasets/Bauxitiego/surface-code-syndromes">the dataset</a>.
-Tables are generated from <code>runs/RESULTS.json</code> rather than transcribed.</em></p><div class="links"><a href="02-matching-blind-spot.html">Previous post</a><a href="qec-decoder.html">All posts</a></div>
+<p><img alt="Bar chart of logical error rate for the transformer and the reference decoders in four Sycamore experiments" src="figures/qec-transformer-device.png" /></p>
+<p class="figcap">Logical error rate in the four Sycamore experiments. The third bar is the best network: the transformer in blue and the GNN in orange.</p>
+<p>At distance 3 with 5 rounds, the transformer had an error rate of 0.1409 and MWPM 0.1479. The confidence intervals overlap, and the two decoders cannot be distinguished with 10,000 test shots. Correlated matching had a lower error rate than both, 0.1376.</p>
+<p>In the other experiments the networks were worse than MWPM. The error rate of the transformer in these three cases was close to the one without correction. At distance 5 with 5 rounds, the GNN was the best network with 0.2643.</p>
+<p>Each experiment has 50,000 shots, and 35,000 were used for training. This is less than a tenth of the amount used in the simulations, where the networks at distance 5 needed more data. In a real device each shot uses time of the machine, therefore the amount of training data is an important restriction for this type of decoder.</p>
+<h2>Limitations</h2>
+<p>Only distances 3 and 5 and one model of crosstalk were studied. The simulated noise does not include leakage or changes with time. The architectures are known. Neural decoders were proposed by Torlai and Melko in 2017, and AlphaQubit was trained with much more data than the networks used here.</p>
+<p>The <a href="https://github.com/Bauxitiego/qec-neural-decoder">code</a>, the <a href="https://huggingface.co/Bauxitiego/surface-code-neural-decoder">models</a> and the <a href="https://huggingface.co/datasets/Bauxitiego/surface-code-syndromes">dataset</a> are published. The complete results are in <code>runs/RESULTS.json</code>.</p>
+<div class="links"><a href="02-matching-blind-spot.html">Previous post</a><a href="qec-decoder.html">All posts</a></div>
 <footer>Written by Diego F. Martínez-Valencia. Code on <a href="https://github.com/Bauxitiego">GitHub</a>, artifacts on <a href="https://huggingface.co/Bauxitiego">Hugging Face</a>.</footer>
 </div></body>
 </html>

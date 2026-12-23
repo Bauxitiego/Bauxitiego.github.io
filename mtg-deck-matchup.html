@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The specific decklist beats the archetype label, by a small real margin</title>
-<meta name="description" content="A card-aware model predicts a real MTGO Standard decklist's tournament performance better than its archetype label alone. A small, real effect, checked two separate ways. 13,036 real decklists, real outcomes.">
-<meta property="og:title" content="The specific decklist beats the archetype label, by a small real margin">
-<meta property="og:description" content="A card-aware model predicts a real MTGO Standard decklist's tournament performance better than its archetype label alone. A small, real effect, checked two separate ways. 13,036 real decklists, real outcomes.">
+<title>Predicting the results of Magic: The Gathering decks | Diego F. Martínez-Valencia</title>
+<meta name="description" content="Prediction of tournament results from the cards of 13,036 Magic: The Gathering decks.">
+<meta property="og:title" content="Predicting the results of Magic: The Gathering decks">
+<meta property="og:description" content="Prediction of tournament results from the cards of 13,036 Magic: The Gathering decks.">
 <meta property="og:type" content="article">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css?v=e1a4f92">
@@ -17,111 +17,40 @@
   <p>Machine learning applied to quantum computing.</p>
   <nav><a href="/">Writing</a><a href="about.html">About</a><a href="cv.html">CV</a></nav>
 </header>
-<h1 class="title">The specific decklist beats the archetype label, by a small real margin</h1>
-<p class="meta">I started playing Magic (Marvel Super Heroes precons pulled me in) and
-wanted to know how a specific deck I'm building would actually perform, and what to
-change about it. It's separate from the quantum-computing work elsewhere on this site,
-built and checked the same way.</p>
-<p>Predicting a real MTGO Standard decklist's tournament performance from its actual card
-list beats predicting from its archetype label alone. Archetype-only gets R²=0.018.
-Reading the real card list gets R²=0.028. The gap held up under two separate checks, and
-it's still small. This isn't a working win-rate predictor. It's a card list carrying
-signal an archetype tag can't.</p>
-<h2>The data source that would have made this circular</h2>
-<p>The obvious source for "deck vs. deck matchup performance" is a site like
-magicmeta.net's Standard Matchup Matrix: real, structured, archetype-vs-archetype win
-rates. Training on it would have made the whole project circular. If every deck tagged
-"Red Aggro" gets Red Aggro's archetype-level win rate as its label, a model wins by
-reconstructing the archetype and looking up its rate, and that proves nothing about
-reading the actual 60 cards. Two other candidates, aetherhub.com and mtgdecks.net, both
-declare <code>Content-Signal: ai-train=no</code> in their robots.txt, checked before
-writing a scraper. Ruled out on that basis alone.</p>
-<p>What's used instead: <code>mtgo.com</code>'s own official event pages, which embed
-individual decklists joined to per-player standings (rank, game win %) by login ID. A
-specific list, tied to its specific real result. 417 real Standard Challenge events,
-September 2025 through August 2026, self-rate-limited well past what its robots.txt
-would require if it had one. 13,036 decklists, every one joined to a real outcome.</p>
-<h2>One card-name mismatch turned into a real investigation</h2>
-<p>Resolving MTGO's card names against Scryfall left 4.13% of all card references
-unmatched. Most of that (98 of 156 distinct missing names) came from a naming-convention
-gap: MTGO reports only a split, adventure, or double-faced card's front face
-(<code>Cheeky House-Mouse</code>), where Scryfall keys the full card
-(<code>Cheeky House-Mouse // Squeak By</code>). A front-face index fixed it.</p>
-<p>What was left, 57 distinct card names tagged with MTGO's internal <code>OM1</code>
-cardset code, didn't respond to that fix. A live Scryfall search for any of these names,
-<code>Kavaero, Mind-Bitten</code>, <code>Bayo, Irritable Instructor</code>,
-<code>Rizna, the Spider-Crowned</code>, returns zero results. Not just missing from a
-local snapshot. Missing from Scryfall's live database and its autocomplete, confirmed
-against a same-day re-download. Scryfall does have a real set coded <code>om1</code>
-("Through the Omenpaths," a digital Spider-Man exclusive with genuine Marvel names like
-<code>Agent Venom</code>), but MTGO's <code>OM1</code>-tagged cards are a thematically
-coherent, unrelated spider and web-themed set (<code>Leyline Weaver</code>,
-<code>Withar, Cocoon Keeper</code>) with a sane five-color, full-rarity, 0-5 mana curve
-spread across 92% of events and 61% of decks, a few cards per deck at a time. That's the
-structural signature of a real, complete set. Most likely an MTGO-internal set-code
-collision with Scryfall's own <code>om1</code>. For the roughly 3% of card slots this
-touches, mana cost, color, and card type come directly from MTGO's own card attributes
-instead of Scryfall, so the deck features stay correct either way.</p>
-<img alt="Bar chart of card-name miss rate against Scryfall by MTGO cardset code, before and after the split-card front-face fix. Every real set drops to near zero after the fix except OM1, which stays at 42.5% in both bars." src="figures/mtg-deck-matchup-card-resolution.png" />
-<p class="figcap">Every real set's mismatch was a naming-convention gap, and it
-disappears once fixed. OM1 doesn't move. It isn't a formatting problem; the cards
-aren't in Scryfall under any name.</p>
-<h2>Archetypes aren't in the raw data</h2>
-<p>MTGO's raw data has no archetype or deck-type field at all, checked directly against
-the JSON keys. Labels here are inferred by TF-IDF-weighted K-means clustering over each
-deck's nonland card-inclusion vector (k=20, chosen by silhouette score), the same general
-technique real metagame-analysis tools use. These are cluster IDs, called
-<em>inferred</em> clusters everywhere in this project rather than official archetype
-names: a burn shell full of <code>Nova Hellkite</code> and <code>Lightning Strike</code>,
-a tempo shell full of <code>Sleight of Hand</code> and <code>Slickshot Show-Off</code>,
-and eighteen more, none of them named by a human.</p>
-<h2>The result</h2>
+<h1 class="title">Predicting the results of Magic: The Gathering decks</h1>
+<p>I started playing Magic: The Gathering and wanted to know how a deck would perform in a tournament, and which cards to change. The available sites give results for each type of deck, or archetype. In this project the individual cards of a deck were used to predict the percentage of games it wins. The cards improve the prediction, but the effect is very small.</p>
+<h2>Data</h2>
+<p>The results were obtained from the event pages of mtgo.com, where each deck is published with the position and the percentage of games won by its player. The dataset contains 417 Standard Challenge events between September 2025 and August 2026, with 13,036 decks.</p>
+<p>Other sites publish the win rate of each archetype. These values were not used as labels, because all the decks of an archetype would have the same result. A model could then obtain a good score by recognising the archetype, without using the rest of the cards. The sites aetherhub.com and mtgdecks.net were also discarded, since their robots.txt files do not allow the use of the data for training.</p>
+<h2>Matching the cards</h2>
+<p>The cost, colour and type of each card were obtained from the Scryfall database. At first, 4.13% of the card references were not found. Most of the missing names were cards with two parts: MTGO uses the name of the first part (<code>Cheeky House-Mouse</code>) and Scryfall uses both (<code>Cheeky House-Mouse // Squeak By</code>). An index with the first name corrected these cases.</p>
+<p>After this change, 57 names were still missing, all from a set that MTGO identifies as <code>OM1</code>. Scryfall has a set with the same code, but its cards are different. The names do not appear in its search either. For these cards, about 3% of the total, the information provided by MTGO was used.</p>
+<p><img alt="Bar chart of the percentage of cards not found in Scryfall for each MTGO set, before and after the correction" src="figures/mtg-deck-matchup-card-resolution.png" /></p>
+<p class="figcap">Percentage of cards not found in Scryfall for each MTGO set, before and after the correction. The value for OM1 does not change.</p>
+<h2>Archetypes</h2>
+<p>The data from MTGO does not include the archetype. The decks were divided into 20 groups with K-means, using the cards that are not lands and TF-IDF weights. The number of groups was selected with the silhouette score. These groups are an approximation and do not correspond to official names.</p>
+<h2>Results</h2>
+<p>Two models were compared. The baseline uses only the group of the deck. The second one is a Ridge regression with the cards, the mana curve and the colours.</p>
 <table>
 <thead>
 <tr><th>model</th><th>MAE</th><th>RMSE</th><th>R²</th></tr>
 </thead>
 <tbody>
-<tr><td>archetype-only baseline</td><td>0.0936</td><td>0.1228</td><td>0.0178</td></tr>
-<tr><td>card-aware (Ridge)</td><td>0.0931</td><td>0.1222</td><td><strong>0.0277</strong></td></tr>
+<tr><td>archetype only</td><td>0.0936</td><td>0.1228</td><td>0.0178</td></tr>
+<tr><td>cards (Ridge)</td><td>0.0931</td><td>0.1222</td><td>0.0277</td></tr>
 </tbody>
 </table>
-<p class="figcap">5-fold cross-validation, grouped by event. Sibling decklists from the
-same tournament share a metagame and field strength, and a random split would let a
-model partly learn "this event's field was weak" instead of "this decklist is good."</p>
-<p>R² improves by +0.0099. That number alone doesn't prove the model reads the decklist.
-Two checks had to hold first.</p>
-<p><strong>Is it a modeling-capacity artifact?</strong> A nonlinear model
-(<code>HistGradientBoosting</code>) on the identical features gets R²=0.0211, worse than
-the linear one. A more expressive model doesn't find more signal sitting there. The
-effect really is this small, regardless of model family.</p>
-<p><strong>Does it discriminate within an archetype in a way that matches reality?</strong>
-For every deck, compare its deviation from its own cluster's mean outcome, the real
-result against the model's prediction, correlated across all 13,036 decks:
-<strong>r=0.0889 (p=2.60e-24)</strong>. That's about as statistically unambiguous as a
-correlation gets, but the effect size is small. The p-value is doing what large sample
-sizes do to p-values, not reporting a strong relationship. Per cluster, the picture is
-messier: most of the 19 clusters with at least 30 decks show a positive within-cluster
-correlation, up to r=0.19 in the strongest one, but five show a negative one, where the
-model's within-cluster ranking runs the wrong direction.</p>
-<img alt="Two-panel figure. Left: bar chart showing R-squared for the archetype-only baseline (0.0178), card-aware Ridge model (0.0277), and card-aware HistGradientBoosting model (0.0211) - the nonlinear model does not beat the linear one. Right: bar chart of within-cluster correlation between actual and predicted deviation for each of the 20 inferred archetype clusters, sorted ascending, with five clusters showing a negative correlation." src="figures/mtg-deck-matchup-results.png" />
-<p class="figcap">Left: the nonlinear model doesn't beat the linear one, so the gap over
-baseline isn't a modeling-capacity artifact. Right: within-cluster discrimination per
-inferred archetype, real on the whole, but five clusters (c10, c11, c12, c17, c19) run
-the wrong way.</p>
-<h2>The swap search</h2>
-<p>Single-card substitutions searched per nonland slot, matched by supertype, mana cost
-within 1, and color identity a subset of the deck's own, restricted to genuine Scryfall
-Standard-legal cards. The <code>OM1</code> fallback slice has no legality list, so it's
-excluded as a swap target. The search runs in under a second per deck against a
-~4,600-card legal pool.</p>
-<p>Tried on the highest-win-rate real decklist in the corpus, a Sultai Vivi Ornitier
-shell that went 100%. Top suggestion: swap <code>Vivi Ornitier</code> for
-<code>Flamewake Phoenix</code>, predicted delta +0.0084.</p>
-<hr />
-<p><em>Code, every script, and the full per-cluster breakdown:
-<a href="https://github.com/Bauxitiego/mtg-deck-matchup">github.com/Bauxitiego/mtg-deck-matchup</a>.
-The joined dataset, 13,036 decklists with real results and every card resolved, is on
-<a href="https://huggingface.co/datasets/Bauxitiego/mtg-deck-matchup">Hugging Face</a>.</em></p>
+<p>The evaluation uses 5-fold cross-validation. The decks of one event are always in the same fold, because they played against each other.</p>
+<p>The R² increased by 0.0099. In order to know if a linear model was a limitation, a gradient boosting model was trained with the same variables. Its R² was 0.0211, lower than the one of the Ridge regression.</p>
+<p>The predictions were also compared between decks of the same group. The correlation between the predicted and the real difference from the group mean was 0.0889 (p = 2.60e-24). The p-value is very low because of the number of decks, and the correlation is weak. For the 19 groups with at least 30 decks, it was positive in most of them and negative in 5.</p>
+<p><img alt="Two charts: R-squared of the three models, and correlation inside each group of decks" src="figures/mtg-deck-matchup-results.png" /></p>
+<p class="figcap">Left: R² of the three models. Right: correlation inside each group of decks.</p>
+<h2>Card changes</h2>
+<p>The model was then used to search for changes of one card. Each card is replaced by others of the same type, with a similar cost and with colours that are already in the deck. Only cards that are legal in the Standard format are considered, about 4,600 in total. The search takes less than one second for each deck.</p>
+<p>As an example, it was applied to a deck that won all its games. The best change was to replace <code>Vivi Ornitier</code> with <code>Flamewake Phoenix</code>, with a predicted increase of 0.0084.</p>
+<h2>Limitations</h2>
+<p>An R² of 0.028 means that almost all the variation in the results is not explained by the model. The skill of the player and the opponents are not included. The suggested changes were not tested in real games.</p>
+<p>The <a href="https://github.com/Bauxitiego/mtg-deck-matchup">code</a> and the <a href="https://huggingface.co/datasets/Bauxitiego/mtg-deck-matchup">dataset</a> are published.</p>
 <div class="links"><a href="./">All posts</a></div>
 <footer>Written by Diego F. Martínez-Valencia. Code on <a href="https://github.com/Bauxitiego">GitHub</a>, artifacts on <a href="https://huggingface.co/Bauxitiego">Hugging Face</a>.</footer>
 </div></body>

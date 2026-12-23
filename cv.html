@@ -22,7 +22,7 @@
 <p>New York, NY • valencia.diego825@gmail.com • <a href="https://www.linkedin.com/in/diego-valencia9808">LinkedIn</a> • <a href="https://scholar.google.com/citations?user=hezlfsQAAAAJ">Google Scholar</a> • <a href="https://orcid.org/0009-0009-7329-9377">ORCID</a> • <a href="https://huggingface.co/Bauxitiego">Hugging Face</a> • <a href="https://github.com/Bauxitiego">GitHub</a></p>
 <hr />
 <h2>SUMMARY</h2>
-<p>Six years building and shipping production ML and generative AI systems inside enterprise environments. Current focus is agentic architectures: multi-tool LLM systems on MCP servers, with governance, human-in-the-loop control, and evaluation harnesses that gate them before release. I work the full lifecycle, from framing the problem and designing the experiment through training, evaluation, deployment, and drift monitoring. PhD research on formal verification and evaluation of AI systems, including explaining why a model or pipeline reached a given decision. Comfortable explaining probabilistic model behavior to executives who need to make a decision from it.</p>
+<p>Six years of experience building machine learning and generative AI systems for production in enterprise environments. My current work is on agent systems that use several tools through MCP servers, including their governance, human approval and evaluation before release. I have worked on all the stages of a project, from the definition of the problem to deployment and monitoring. My PhD research is on the verification and evaluation of AI systems, and on explaining the decisions of a model or pipeline. I also present technical results to executives.</p>
 <hr />
 <h2>PROFESSIONAL EXPERIENCE</h2>
 <h3>Senior Ad Tech Consultant (Technical Solutions Consultant)</h3>
@@ -30,18 +30,18 @@
 <em>Promoted to Senior in July 2026, with expanded technical leadership across advertiser engagements.</em></p>
 <ul>
 <li>Built and shipped a production multi-agent system connecting Salesforce to Amazon Ads through the AWS Data Processing MCP and Amazon Ads MCP. It surfaces each advertiser's AdTech stack in real time across 280 accounts, cutting roughly 4 hours of manual discovery per account per month (about 1,120 analyst hours monthly, sustained over two quarters).</li>
-<li>Build and evaluate LLM-backed agents for bidding policy optimization, audience modeling, and automated experimentation. Where calibration and deterministic behavior matter more than generative flexibility, I fall back to classical methods, mainly time-series forecasting, which is where my MSc work sits.</li>
+<li>Build and evaluate LLM-backed agents for bidding policy optimization, audience modeling, and automated experimentation. When calibrated or deterministic results are required, I use classical methods, mainly time-series forecasting, the subject of my MSc work.</li>
 <li>Own ML pipelines end to end, from problem framing through production, moving large-scale advertising and behavioral data through S3, Glue, EMR, SageMaker, and Lambda with reproducible training runs, versioned artifacts, and automated retraining triggers.</li>
-<li>Built the evaluation frameworks that gate every agentic system before handoff: offline benchmark suites, LLM-as-judge scoring against human-labeled ground truth, guardrails for hallucination and logical error, latency and cost budgets, and A/B tests measuring lift over the production baseline.</li>
-<li>Instrument live systems for accuracy, latency, tool-call failure rates, and drift, with retry and fallback logic and defined escalation paths where a human needs to approve the decision.</li>
+<li>Built the evaluation frameworks used to approve each agent system before delivery: offline benchmark suites, LLM-as-judge scoring against human-labeled ground truth, guardrails for hallucination and logical error, latency and cost budgets, and A/B tests measuring lift over the production baseline.</li>
+<li>Instrument live systems for accuracy, latency, tool-call failure rates, and drift. The systems include retries, fallbacks and an escalation process for decisions that need human approval.</li>
 <li>Mentor engineers and scientists on experimental design and evaluation rigor, and lead technical design reviews across advertiser engagements.</li>
-<li>Work directly with CTOs and CMOs, turning evaluation results and model behavior into decisions they can act on. Recurring field problems get written up as product feature requests that shape roadmap.</li>
+<li>Present evaluation results to CTOs and CMOs to support their decisions, and report recurring problems as product feature requests.</li>
 </ul>
 <h3>Data &amp; AI Architect, Professional Services II</h3>
 <p><strong>Amazon Web Services (Germany) | Munich, Germany | July 2022 to April 2025</strong></p>
 <ul>
-<li>Wrote and debugged the model and pipeline code that put customer AI/ML and generative AI workloads into production, rather than stopping at reference architecture.</li>
-<li>Built the data foundations that make training at scale tractable: enterprise data lakes, Data Mesh platforms, and feature pipelines on Spark, EMR, Iceberg, and Hadoop. Most stalled ML projects I inherited were blocked on data readiness, not on modeling.</li>
+<li>Wrote and debugged the model and pipeline code that put customer AI/ML and generative AI workloads into production.</li>
+<li>Built enterprise data lakes, Data Mesh platforms and feature pipelines for model training on Spark, EMR, Iceberg, and Hadoop.</li>
 <li>Led a team of data and ML engineers, setting the reproducibility, CI/CD, security, and cost-control practices that kept delivered systems in use after handoff.</li>
 <li>Ran architecture and performance reviews, finding bottlenecks and shipping fixes that improved training throughput, inference latency, and unit economics.</li>
 <li>Advised senior stakeholders on aligning analytics and AI strategy with measurable business KPIs.</li>
@@ -58,7 +58,7 @@
 <h2>RESEARCH</h2>
 <h3>Ph.D. Researcher, AI Compliance, Evaluation &amp; Interpretability</h3>
 <p><strong>Universitat Oberta de Catalunya, SOM Research Lab | Barcelona, Spain | 2025 to Present</strong></p>
-<p>Ontology-driven regulatory compliance verification for AI-assisted software and data pipelines. The goal is formal representations that make model and pipeline behavior checkable rather than just observable. Part of that is explaining why a system produced a given decision, which carries over directly to interpretability and safety evaluation of agentic systems. Experiments and tooling run on Google Cloud Platform (Vertex AI).</p>
+<p>Ontology-driven regulatory compliance verification for AI-assisted software and data pipelines. The goal is to represent the behavior of models and pipelines formally in order to verify it. The work also includes explaining the decisions of a system. Experiments and tooling run on Google Cloud Platform (Vertex AI).</p>
 <ul>
 <li>Focus: formal verification of AI system behavior, evaluation methodology, interpretability of automated decisions.</li>
 <li>Methods: ontology engineering, LLM-assisted code and pipeline analysis, experimental design, statistical validation.</li>
@@ -67,13 +67,13 @@
 <h2>PUBLICATIONS, TALKS &amp; OPEN SOURCE</h2>
 <ul>
 <li>
-<p><em>[Models, dataset &amp; study]</em> <strong>Neural decoders for the surface code</strong>, 2026. A study of when learned decoders beat minimum-weight perfect matching, holding total noise constant and varying only its structure. At distance 3 the learned decoder matches matching given the true noise model and beats a realistically mis-specified one by 2x. <a href="01-what-a-decoder-does.html">Write-up</a> • <a href="https://github.com/Bauxitiego/qec-neural-decoder">github.com/Bauxitiego/qec-neural-decoder</a> • <a href="https://huggingface.co/Bauxitiego/surface-code-neural-decoder">models</a> • <a href="https://huggingface.co/datasets/Bauxitiego/surface-code-syndromes">dataset</a></p>
+<p><em>[Models, dataset &amp; study]</em> <strong>Neural decoders for the surface code</strong>, 2026. Comparison of neural decoders with minimum-weight perfect matching (MWPM) under different noise structures with the same total noise. At distance 3, the best network has an error rate similar to MWPM with the correct noise model, and up to two times lower than MWPM with an incorrect one. MWPM is better at distance 5. <a href="01-what-a-decoder-does.html">Write-up</a> • <a href="https://github.com/Bauxitiego/qec-neural-decoder">github.com/Bauxitiego/qec-neural-decoder</a> • <a href="https://huggingface.co/Bauxitiego/surface-code-neural-decoder">models</a> • <a href="https://huggingface.co/datasets/Bauxitiego/surface-code-syndromes">dataset</a></p>
 </li>
 <li>
 <p><em>[Dataset]</em> <strong>Surface code syndromes, ML-ready</strong>, 2026. 6.5M real Sycamore shots reformatted from Google's CC-BY release into a loadable schema with published decoder baselines bundled per shot. <a href="https://huggingface.co/datasets/Bauxitiego/surface-code-syndromes">huggingface.co/datasets/Bauxitiego/surface-code-syndromes</a></p>
 </li>
 <li>
-<p><em>[Dataset &amp; benchmark]</em> <strong>ToolBudget: a cost-aware benchmark for tool-using agents.</strong> Dataset and evaluation harness, 2026. Measures cost per success rather than accuracy alone: 67 verified tasks, a deterministic synthetic environment, and a model-agnostic harness. <a href="https://github.com/Bauxitiego/toolbudget">github.com/Bauxitiego/toolbudget</a></p>
+<p><em>[Dataset &amp; benchmark]</em> <strong>ToolBudget: a cost-aware benchmark for tool-using agents.</strong> Dataset and evaluation harness, 2026. Measures cost per success together with accuracy. It contains 67 verified tasks, a synthetic environment and an evaluation harness for any model. <a href="https://github.com/Bauxitiego/toolbudget">github.com/Bauxitiego/toolbudget</a></p>
 </li>
 </ul>
 <hr />
