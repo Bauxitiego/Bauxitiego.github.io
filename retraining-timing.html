@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retraining at the moment of a drift alarm | Diego F. Martínez-Valencia</title>
+<meta name="description" content="Nine drift detectors compared with random retraining on nine data streams.">
+<meta property="og:title" content="Retraining at the moment of a drift alarm">
+<meta property="og:description" content="Nine drift detectors compared with random retraining on nine data streams.">
+<meta property="og:type" content="article">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=e1a4f92">
+</head>
+<body><div class="wrap">
+<header class="site">
+  <h1><a href="/">Diego F. Martínez-Valencia</a></h1>
+  <p>Machine learning applied to quantum computing.</p>
+  <nav><a href="/">Writing</a><a href="about.html">About</a><a href="cv.html">CV</a></nav>
+</header>
+<h1 class="title">Retraining at the moment of a drift alarm</h1>
+<p>A drift detector gives an alarm when the data or the errors of a model change, and the model is then trained again. In a <a href="drift-monitor.html">previous project</a>, at least one detector gave an alarm at every opportunity, and it was not possible to know if they select adequate moments. In order to study this, nine detectors were compared with random schedules that have the same number of retrainings.</p>
+<p>This comparison is not new. <a href="https://arxiv.org/abs/2107.01873">Baier et al. (2021)</a> used random retraining as a baseline for their own detector, and <a href="https://arxiv.org/abs/2311.13374">Winter et al. (2023)</a> included it in an appendix. Here it is the main experiment, and it is applied to standard detectors.</p>
+<h2>Method</h2>
+<p>Nine streams from five sources were used: electricity prices, weather, airline delays, images of the Rialto bridge, and five streams of insect sensors (<a href="https://arxiv.org/abs/2005.00113">Souza et al., 2020</a>). Each stream was divided into blocks of 100 rows, or 500 for the airline data. A model was trained at the end of every block with the last 1,000 rows, and its predictions were recorded for the rest of the stream. With these predictions, the accuracy of any retraining schedule can be calculated without training again. Each detector was compared with 9,999 random schedules.</p>
+<p>Seven of the detectors use the errors of the model: ADWIN, DDM, EDDM, FHDDM, HDDM-A, HDDM-W and Page-Hinkley. The other two compare the inputs with the training data: the Kolmogorov-Smirnov test (KS) and the Population Stability Index (PSI). A logistic regression and a random forest were used as models.</p>
+<p>The result is given as a timing score. Its value is 0 if the accuracy is equal to the mean of the random schedules, and 1 if it is equal to the best possible schedule with the same number of retrainings. The best possible schedule is calculated afterwards, with knowledge of the complete stream.</p>
+<h2>Results</h2>
+<p><img alt="Timing score of the detectors in the nine streams" src="figures/retraining-timing.png" /></p>
+<p class="figcap">Timing score in each stream. Large points are medians and small points are individual settings. One setting, with a value of -3.1, is outside the figure. KS and PSI with the wait are not shown.</p>
+<p>When the model is retrained at the moment of the alarm, the detectors based on the error are only slightly better than random. Their median score is 0.16, and in 36 of the 121 settings the accuracy is lower than the mean of the random schedules. In the insect streams, 74% of the settings have a lower accuracy than a fixed schedule with the same number of retrainings.</p>
+<p>In the gradual insect stream, with ADWIN and the logistic regression, retraining at the five alarms gives an accuracy of 0.460. The mean of five random retrainings is 0.551. A probable explanation is that most of the last 1,000 rows are still from before the change at the moment of an alarm, and the new model learns the earlier state. When the training waits for 1,000 new rows after each alarm, there are also five retrainings and the accuracy is 0.712.</p>
+<p>The next table contains the median timing scores. The number of settings is in brackets.</p>
+<table>
+<thead>
+<tr><th>streams, detectors</th><th>at the alarm</th><th>after wait</th></tr>
+</thead>
+<tbody>
+<tr><td>insects, error</td><td>0.15 (70)</td><td>0.61 (61)</td></tr>
+<tr><td>insects, inputs</td><td>0.76 (16)</td><td>0.68 (16)</td></tr>
+<tr><td>others, error</td><td>0.19 (51)</td><td>0.15 (19)</td></tr>
+</tbody>
+</table>
+<p>With the wait, 90% of the settings of the error detectors in the insect streams are more accurate than the fixed schedule. The improvement appears in four of the five insect streams. In the incremental one, the score does not change.</p>
+<p>The wait does not improve the results outside the insect streams, where only 18 settings can be compared. In the electricity and weather streams, no setting is significantly better than random after the correction for multiple tests. The weather stream is short, so an effect cannot be excluded. In the Rialto stream, the detectors retrain so frequently that their timing cannot be evaluated with the wait.</p>
+<p>Without the wait, KS and PSI have the highest median scores in the five insect streams. Their accuracy decreases with it. In the other four sources they give an alarm at almost every opportunity with their default parameters, as in the previous project. Their behaviour is then almost equal to a fixed schedule.</p>
+<p>In most streams, retraining at every block has a similar or higher accuracy than all the detectors. The detectors can reduce the number of retrainings, but they did not increase the accuracy.</p>
+<h2>Limitations</h2>
+<p>The improvement with the wait appears in one source of data. The five insect streams come from the same experiment, and they are not independent. It was also observed in synthetic streams with abrupt changes, but it needs to be tested with other data. The size of the training window is fixed, and a method that trains only with the rows after the alarm was not evaluated. The labels are assumed to be available immediately.</p>
+<p>The plan was written before the experiment. The wait was included as a main analysis after the results of the synthetic streams, and the controls were corrected after a review of the code that had access to some results of the real streams. These changes are described in the plan.</p>
+<p>The <a href="https://github.com/Bauxitiego/drift-monitor/tree/main/timing">code, the plan and the results</a> are on GitHub.</p>
+<div class="links"><a href="./">All posts</a></div>
+<footer>Written by Diego F. Martínez-Valencia. Code on <a href="https://github.com/Bauxitiego">GitHub</a>, artifacts on <a href="https://huggingface.co/Bauxitiego">Hugging Face</a>.</footer>
+</div></body>
+</html>

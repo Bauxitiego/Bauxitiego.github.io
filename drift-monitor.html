@@ -44,7 +44,9 @@
 <tr><td>drift detected</td><td>0.6667</td><td>36</td><td>17</td></tr>
 </tbody>
 </table>
-<p>The model without retraining had the highest accuracy. The next figure and table show the accuracy in three parts of the period.</p>
+<p>The model without retraining had the highest accuracy of the three. However, repeating the last label is correct in 85.8% of the same records. The accuracy of the three policies is therefore low for this dataset, where consecutive labels are frequently equal.</p>
+<p>The policy with drift detection retrained 36 times, the maximum number allowed by its minimum interval. Since drift was detected at every opportunity, these results do not show whether the detectors select adequate moments. A <a href="retraining-timing.html">second experiment</a> studies this question.</p>
+<p>The next figure and table show the accuracy in three parts of the period.</p>
 <p><img alt="Accuracy with time for the three retraining policies" src="figures/drift-monitor-accuracy.png" /></p>
 <p class="figcap">Accuracy of the three policies with time, as a moving average of 5 blocks.</p>
 <table>
@@ -62,6 +64,7 @@
 <h2>Limitations</h2>
 <p>These results correspond to one dataset, one type of model and one window size. If the change in the data is permanent, retraining is expected to be useful. In a system with this type of data, a detected drift could be reviewed by a person before replacing the model.</p>
 <p>The <a href="https://github.com/Bauxitiego/drift-monitor">code and the results</a> are on GitHub.</p>
+<p>Correction, 23 December 2026: the result of repeating the last label and the explanation of the 36 retrainings were added.</p>
 <div class="links"><a href="./">All posts</a></div>
 <footer>Written by Diego F. Martínez-Valencia. Code on <a href="https://github.com/Bauxitiego">GitHub</a>, artifacts on <a href="https://huggingface.co/Bauxitiego">Hugging Face</a>.</footer>
 </div></body>
